@@ -53,6 +53,9 @@ export class FanView {
   private raf = 0;
   private timer = 0;
   private lastGesture = 0;           // čas posledního kroku kolečka / posunu
+  private disposed = false;
+  private resizer: ResizeObserver;
+  private artUrl = '';              // adresa blob: kresby vějíře, uvolní se v destroy()
 
   constructor(private stage: HTMLElement, private svg: SVGSVGElement, accelerate: boolean) {
     const v = svg.viewBox.baseVal;
@@ -64,10 +67,11 @@ export class FanView {
     const r = stage.getBoundingClientRect();
     this.area = { width: r.width, height: r.height };
     // velikost plochy se čte jen při změně; překreslí se jako po pohybu (při tažení okraje okna ne v každém snímku)
-    new ResizeObserver(([e]) => {
+    this.resizer = new ResizeObserver(([e]) => {
       this.area = { width: e.contentRect.width, height: e.contentRect.height };
       this.schedule();
-    }).observe(stage);
+    });
+    this.resizer.observe(stage);
     if (accelerate) this.prepare().catch((err) => {
       console.warn('Vějíř: hardwarová akcelerace vypnuta, kresbu se nepodařilo připravit.', err);
     });
@@ -97,6 +101,21 @@ export class FanView {
   }
 
   reset() { this.show(this.home); }
+
+  /** Skončit: stránka vyměnila obrázek vějíře (vějíř od jiné osoby). Zastaví časovače, příprava na pozadí se ukončí
+   *  při nejbližší kontrole, uvolní se pozorování plochy i adresa blob:. Plátna zmizí s výměnou obsahu plochy. */
+  destroy() {
+    this.disposed = true;
+    this.resizer.disconnect();
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.timer);
+    if (this.artUrl) URL.revokeObjectURL(this.artUrl);
+    this.artUrl = '';
+    this.base?.remove();
+    this.tile.remove();
+    this.base = null;
+    this.art = null;
+  }
 
   // --- vnitřek ---
 
@@ -192,13 +211,17 @@ export class FanView {
     clone.removeAttribute('class');
     clone.querySelectorAll('.fan-links').forEach((g) => g.remove());   // odkazy a zvýraznění kreslí živé SVG
     await this.quiet();
-    const art = await loadSvg(clone);
+    if (this.disposed) return;
+    const { img: art, url } = await loadSvg(clone);
+    if (this.disposed) { URL.revokeObjectURL(url); return; }
+    this.artUrl = url;
     const base = document.createElement('canvas');
     base.width = BASE_W;
     base.height = Math.round(BASE_W * this.home.h / this.home.w);
     const ctx = base.getContext('2d');
     if (!ctx) throw new Error('plátno podkladu se nepodařilo vytvořit (málo paměti)');
     await this.quiet();
+    if (this.disposed) return;
     ctx.drawImage(art, 0, 0, base.width, base.height);
     base.className = 'fan-bitmap';
     base.style.opacity = '0';   // jednou neviditelně zobrazit: první zobrazení plátna ho přenáší do grafické karty
@@ -206,6 +229,7 @@ export class FanView {
     this.svg.before(this.tile);
     await this.quiet();
     await nextFrame();
+    if (this.disposed) return;
     showLayer(base, false);
     base.style.opacity = '';
     // zapnout: kresba živého SVG se vyřadí (jednou provždy), vidět bude dlaždice
@@ -227,12 +251,12 @@ export class FanView {
 }
 
 /** SVG jako obrázek. onload, ne img.decode(): decode() u SVG v některých prohlížečích (starší WebKit) selže
- *  nebo skončí předčasně. Adresa blob: se neuvolňuje – obrázek se kreslí znovu při každé dlaždici. */
-function loadSvg(svg: SVGSVGElement): Promise<HTMLImageElement> {
+ *  nebo skončí předčasně. Adresa blob: zůstává platná, obrázek se kreslí znovu při každé dlaždici; uvolní ji destroy(). */
+function loadSvg(svg: SVGSVGElement): Promise<{ img: HTMLImageElement; url: string }> {
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
   return new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => resolve(img);
+    img.onload = () => resolve({ img, url });
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('SVG se nenačetlo jako obrázek')); };
     img.src = url;
   });

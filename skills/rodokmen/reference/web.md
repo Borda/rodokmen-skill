@@ -168,6 +168,12 @@ grafická karta posouvá připravený obraz, po zastavení se dokreslí ostrý v
 - Vyzkoušet bez přestavění webu: adresa `/vejir/?akcelerace=1`, `=0` nebo `=auto`.
 - Testy výpočtů: ve `web/` `npm test` (potřebují Node ≥ 22.18, web samotný se sestaví i na 22.12).
 
+### Vějíř od libovolné osoby
+- Podržením myši nad polem (na mobilu klepnutím) se ukáže nabídka „Stránka osoby →“ a „Vějíř od této osoby“; klepnutí na pole myší otevře rovnou stránku osoby.
+- Vějíř od osoby se kreslí v prohlížeči (`web/src/lib/fan.js`, přepis webové varianty `tools/fan_chart.py`: stejné prstence a barvy podle absolutního čísla, takže rod se pozná stejně jako ve velkém vějíři). Výřez jde jen na obsazené prstence.
+- Adresa `/vejir/?od=<slug osoby>` jde poslat dál, tlačítko Zpět v prohlížeči funguje, „← zpět na celý rodokmen“ vrací celý vějíř. Hledání jmen i akcelerace platí i pro vějíř od osoby.
+- Změníš-li prstence, barvy nebo písmo v `fan_chart.py`, změň je i v `fan.js`; `python3 -I tests/web/test_vejir_od.py skills/rodokmen` porovná oba výstupy.
+
 ## Vějíř jako plakát
 `python3 -I tools/fan_chart.py vystupy/` → SVG a HTML (a PNG, je-li nainstalovaný Google Chrome, na Windows i Microsoft Edge) k tisku.
 

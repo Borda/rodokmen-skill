@@ -1,7 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import fan from '../generated/fan.svg?raw';
-import { people, config } from '../lib/data.js';
+import { people, byK, config, lines, href } from '../lib/data.js';
+// data pro vějíř kreslený v prohlížeči (vějíř od libovolné osoby): absolutní číslo → jméno, roky, stav, odkaz;
+// byK obsahuje i čísla, na kterých je osoba zrcadlená přes SAME, takže vějíř od nich ukáže celou větev
+const fanData = Object.fromEntries(Object.entries(byK).filter(([, p]) => p).map(([k, p]: [string, any]) => [k, { name: p.name, years: p.years || '', st: p.st, href: href.person(p.slug), slug: p.slug }]));
+const lineNames = Object.fromEntries(Object.values(lines).map((l: any) => [l.k, l.name]));
 const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) => p.name))].sort((a, b) => a.localeCompare(b, 'cs'));
 ---
 <Base title="Vějíř předků" full>
@@ -17,16 +21,115 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
       <button type="button" data-z="0.667" aria-label="Oddálit">−</button>
       <button type="button" data-z="0">Celý</button>
     </span>
-    <span class="small muted fan-hint">Kolečkem myši přibližujte, tažením posouvejte, klepnutím na jméno otevřete stránku.</span>
+    <span class="fan-od" hidden>Vějíř od: <strong></strong> <button type="button" class="fan-home">← zpět na celý rodokmen</button></span>
+    <span class="small muted fan-hint">Kolečkem přibližujte, tažením posouvejte, klepnutím otevřete osobu, podržením myši nabídka s vějířem od ní.</span>
   </div>
+  <div class="fan-menu" hidden><strong></strong><a class="fan-menu-page" href="#">Stránka osoby →</a><button type="button" class="fan-menu-fan">Vějíř od této osoby</button></div>
+  <script is:inline type="application/json" id="fan-data" set:html={JSON.stringify({ people: fanData, lineNames }).replace(/</g, '\\u003c')}></script>
   <div class="fan-stage" data-akcelerace={String(config.vejir?.akcelerace ?? 'auto')} set:html={fan} />
 
   <script>
     import { FanView } from '../lib/fanview';
     import { accelerationEnabled, wheelFactor } from '../lib/fanmath';
+    import { renderFan } from '../lib/fan.js';
     const stage = document.querySelector<HTMLElement>('.fan-stage')!;
-    const svg = stage.querySelector('svg')!;
-    const fan = new FanView(stage, svg, accelerationEnabled(location.search, stage.dataset.akcelerace, svg.querySelectorAll('text').length));
+    let svg = stage.querySelector('svg')!;
+    const staticFan = stage.innerHTML;   // předgenerovaný vějíř od výchozí osoby (ještě bez vrstev akcelerace)
+    let fan: FanView;
+    // jméno z <title> přesunout do data-t / aria-label a <title> smazat – jinak prohlížeč ukazuje
+    // vlastní bublinu navíc k naší nabídce
+    const untitle = () => svg.querySelectorAll<SVGAElement>('.fan-links a').forEach((a) => {
+      const t = a.querySelector('title');
+      if (!t) return;
+      a.dataset.t = t.textContent ?? '';
+      a.setAttribute('aria-label', a.dataset.t);
+      t.remove();
+    });
+    const data = JSON.parse(document.getElementById('fan-data')!.textContent!);
+    // slug → číslo jen u osob, ne u zrcadlených čísel (SAME): ta mají stejný slug jako hlavní osoba
+    const bySlug: Record<string, number> = {};
+    for (const [k, p] of Object.entries<any>(data.people)) if (!(p.slug in bySlug) || Number(k) < bySlug[p.slug]) bySlug[p.slug] = Number(k);
+    const odBox = document.querySelector<HTMLElement>('.fan-od')!;
+    /** Vějíř od osoby s číslem k (1 = celý rodokmen = předgenerovaný vějíř). Akcelerace se pro nový obrázek založí znovu. */
+    const showFrom = (k: number, push = true) => {
+      if (fan) fan.destroy();
+      stage.innerHTML = k === 1 ? staticFan : renderFan(data.people, k, data.lineNames);
+      svg = stage.querySelector('svg')!;
+      untitle();
+      fan = new FanView(stage, svg, accelerationEnabled(location.search, stage.dataset.akcelerace, svg.querySelectorAll('text').length));
+      odBox.hidden = k === 1;
+      if (k !== 1) odBox.querySelector('strong')!.textContent = `${data.people[k].name} ${data.people[k].years}`;
+      if (push) {
+        const url = new URL(location.href);
+        if (k === 1) url.searchParams.delete('od'); else url.searchParams.set('od', data.people[k].slug);
+        history.pushState({ k }, '', url);
+      }
+    };
+    const start = new URL(location.href).searchParams.get('od');
+    const startK = start && bySlug[start] && bySlug[start] !== 1 ? bySlug[start] : 1;
+    showFrom(startK, false);
+    if (startK !== 1) history.replaceState({ k: startK }, '');
+    window.addEventListener('popstate', (e) => showFrom(e.state?.k ?? 1, false));
+    document.querySelector('.fan-home')!.addEventListener('click', () => showFrom(1));
+
+    // malá nabídka nad polem: stránka osoby, nebo vějíř od ní.
+    // Myš (počítač): nabídka po chvilce podržení nad polem, klik vede rovnou na stránku osoby.
+    // Dotyk (mobil): klepnutí otevře nabídku.
+    const menu = document.querySelector<HTMLElement>('.fan-menu')!;
+    const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const kOf = (a: Element) => Number((a as SVGAElement).dataset.k || 0) || bySlug[(a.getAttribute('href') || '').split('/osoba/')[1]?.replace(/\/$/, '')] || 0;
+    let menuFor: Element | null = null, openT = 0, closeT = 0;
+    const openMenu = (a: Element, x: number, y: number) => {
+      const k = kOf(a);
+      menuFor = a;
+      menu.querySelector('strong')!.textContent = (a as SVGAElement).dataset.t ?? '';
+      (menu.querySelector('.fan-menu-page') as HTMLAnchorElement).href = a.getAttribute('href')!;
+      const fb = menu.querySelector<HTMLButtonElement>('.fan-menu-fan')!;
+      fb.hidden = !k || (data.people[2 * k] === undefined && data.people[2 * k + 1] === undefined);
+      fb.onclick = () => { closeMenu(); showFrom(k); };
+      menu.hidden = false;
+      menu.style.left = Math.min(x + 12, innerWidth - menu.offsetWidth - 8) + 'px';
+      menu.style.top = Math.min(y + 12, innerHeight - menu.offsetHeight - 8) + 'px';
+    };
+    const closeMenu = () => { menu.hidden = true; menuFor = null; };
+    if (hover) {
+      // Nabídka se otevře, až když kurzor chvíli STOJÍ (HOVER_MS); pohyb o víc než ~6 px odpočet restartuje.
+      // Pozice nabídky je z posledního pohybu myši. Vjezd do nabídky zapomene jméno, přes které kurzor cestou přejel.
+      const HOVER_MS = 700;
+      let cur: Element | null = null, px = 0, py = 0, ax = 0, ay = 0;
+      const arm = () => {
+        clearTimeout(openT);
+        ax = px; ay = py;
+        if (!cur || cur === menuFor) return;
+        const a = cur;
+        openT = window.setTimeout(() => { if (cur === a && !pts.size && !menu.matches(':hover')) openMenu(a, px, py); }, HOVER_MS);
+      };
+      stage.addEventListener('pointerover', (e) => {
+        cur = (e.target as Element).closest?.('.fan-links a') ?? null;
+        px = e.clientX; py = e.clientY;
+        if (cur) clearTimeout(closeT);
+        arm();
+      });
+      stage.addEventListener('pointermove', (e) => {
+        px = e.clientX; py = e.clientY;
+        if (cur && cur !== menuFor && Math.hypot(px - ax, py - ay) > 6) arm();
+      });
+      const leave = () => { cur = null; clearTimeout(openT); clearTimeout(closeT); closeT = window.setTimeout(closeMenu, 350); };
+      const intoMenu = () => { cur = null; clearTimeout(openT); clearTimeout(closeT); };
+      stage.addEventListener('pointerout', (e) => { if (menu.contains(e.relatedTarget as Node)) intoMenu(); else leave(); });
+      menu.addEventListener('pointerenter', intoMenu);
+      menu.addEventListener('pointerleave', (e) => { if (!(e.relatedTarget as Element)?.closest?.('.fan-links a')) leave(); });
+      stage.addEventListener('wheel', () => { clearTimeout(openT); closeMenu(); });
+    } else {
+      stage.addEventListener('click', (e) => {
+        const a = (e.target as Element).closest?.('.fan-links a');
+        if (!a || moved > 4) return;
+        e.preventDefault();
+        openMenu(a, e.clientX, e.clientY);
+      });
+      document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target as Node) && !(e.target as Element).closest?.('.fan-links a')) closeMenu(); });
+    }
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
 
     // Zoom úměrný velikosti posunu: kolečko myši (deltaY ~100) dá krok ~1,25×, touchpad (spousta malých událostí)
     // jemný plynulý zoom; štípnutí na touchpadu (ctrlKey) je citlivější. (#165)
@@ -79,7 +182,7 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
       const q = norm((e.currentTarget as HTMLFormElement).querySelector('input')!.value.trim());
       if (!q) return;
       svg.querySelectorAll('.fan-links a.hit').forEach((a) => a.classList.remove('hit'));
-      const hits = [...svg.querySelectorAll<SVGAElement>('.fan-links a')].filter((a) => norm(a.querySelector('title')?.textContent ?? '').includes(q));
+      const hits = [...svg.querySelectorAll<SVGAElement>('.fan-links a')].filter((a) => norm((a as SVGAElement).dataset.t ?? '').includes(q));
       if (!hits.length) return;
       hits.forEach((a) => a.classList.add('hit'));
       const bb = (hits[0].lastElementChild as SVGGraphicsElement).getBBox();
@@ -87,4 +190,14 @@ const names = [...new Set(Object.values(people).filter((p) => p.k > 1).map((p) =
       fan.show({ x: bb.x + bb.width / 2 - w / 2, y: bb.y + bb.height / 2 - w / 2, w, h: w });
     });
   </script>
+  <style is:global>
+    .fan-menu { position: fixed; z-index: 50; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.18);
+      padding: .6rem .8rem; display: flex; flex-direction: column; gap: .35rem; max-width: 20rem; font-size: .95rem; }
+    .fan-menu[hidden] { display: none; }
+    .fan-menu strong { color: #3b2e22; }
+    .fan-menu button { font: inherit; text-align: left; border: 0; background: none; color: var(--accent, #8a5a2b); padding: 0; cursor: pointer; text-decoration: underline; }
+    .fan-menu button[hidden] { display: none; }
+    .fan-od:not([hidden]) ~ .fan-hint { display: none; }   /* s ovládáním „Vějíř od“ se lišta nevejde na jeden řádek */
+    .fan-od button { font: inherit; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: .1rem .5rem; cursor: pointer; }
+  </style>
 </Base>
