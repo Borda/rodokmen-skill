@@ -6,6 +6,22 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.15.0 – 18. 12. 2026
+
+Kontroly dat, rychlejší práce s velkým projektem a žádosti archivům. Nové nástroje se do projektu dostanou při aktualizaci (Claude ji nabídne sám), formát dat se nemění; pole `pricina_umrti` je nepovinné.
+
+**Nové**
+- Kontroly rodiny: nesmyslné věky rodičů, dítě po smrti rodiče, sňatek před 15. rokem, cykly a dvojníci v cizím stromu před importem, rekonstrukce rodiny ze sourozenců (`chronologie.py`, `graf.py`, `rodiny.py`, `datumy.py`; díky jirihajek, pavelzbornik, VPrazak a AdamFiser, #201).
+- Zápis nálezu jedním příkazem (`nalez.py`: snímek, výřez, rámeček, zápis, přepis, osoby, deník), řádek deníku bez rozbití tabulky (`denik.py`), rejstřík prohlížených snímků (`snimky.py`) a obsahové kontroly dat (`kontrola_dat.py`; díky Brodek, #187).
+- Příčina úmrtí u zápisu: původní znění, překlad a jistota čtení, na webu u zápisu i na stránce osoby (`pricina_umrti`, díky zroubalik, #92).
+- Rejstřík dat v SQLite (`rejstrik.py`): „co víme o osobě“, „které snímky svazku už jsme prošli“, hledání bez diakritiky; čte i deník s oddíly a řádky s textovým ID (díky jirihajek, pavelzbornik, #203).
+- Žádosti archivům a úřadům: koncept se změní v odkaz, který otevře hotový e-mail (i Gmail, Outlook, Seznam), a `data/zadosti.md` vede jejich stav (díky pavelzbornik, #87).
+- Kratší start konverzace: čte se jen `STAV.md` a konec deníku, starší body jdou do `data/historie_kol.md` (díky jirihajek, #202).
+- `smoke_test.py`: jedním dotazem zkontroluje, že síťové nástroje a portály pořád fungují (díky srameko, #125).
+
+**Opravy**
+- `zapis.py` odmítne vstup s více položkami najednou, který dřív uložil nesmyslný klíč.
+
 ## 0.14.0 – 18. 12. 2026
 
 Rodinný web: plynulejší vějíř, nová stránka Strom, stránky míst a dobové mapy. Nové soubory šablony se do projektu dostanou při aktualizaci (Claude ji nabídne sám), pak ve složce `web/` `npm install` a `npm run data`. Formát dat v `data/` se nemění, nová pole jsou nepovinná.
