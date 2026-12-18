@@ -174,6 +174,10 @@ grafická karta posouvá připravený obraz, po zastavení se dokreslí ostrý v
 - Adresa `/vejir/?od=<slug osoby>` jde poslat dál, tlačítko Zpět v prohlížeči funguje, „← zpět na celý rodokmen“ vrací celý vějíř. Hledání jmen i akcelerace platí i pro vějíř od osoby.
 - Změníš-li prstence, barvy nebo písmo v `fan_chart.py`, změň je i v `fan.js`; `python3 -I tests/web/test_vejir_od.py skills/rodokmen` porovná oba výstupy.
 
+## Pořadí údajů o osobě
+
+Údaje (`f` v `data/osoby.py`) můžeš zapisovat v libovolném pořadí, jak je postupně nacházíš. Na stránce osoby se řadí chronologicky: narození a křest (`*`, `~`) první, úmrtí a pohřeb (`†`, „pohřben“, „zemřel“) poslední, ostatní podle prvního data v textu (číslo popisné za „čp.“ se za rok nepočítá). Údaj bez data zůstane za údajem, za kterým je zapsaný. Soubor `osoby.py` se nemění, řadí se jen při exportu pro web.
+
 ## Vějíř jako plakát
 `python3 -I tools/fan_chart.py vystupy/` → SVG a HTML (a PNG, je-li nainstalovaný Google Chrome, na Windows i Microsoft Edge) k tisku.
 
