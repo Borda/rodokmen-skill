@@ -74,6 +74,7 @@ Cíl: znát co nejvíc o 3–4 generacích nazpět, než sáhneš do matrik.
 - **Rodinný strom** (GEDCOM `.ged`, záloha MyHeritage `.ftb`): `tools/ged_import.py`, `tools/ftb_export.py` – postup
   v `reference/data.md` → Import rodinného stromu. Pole `ged`/`uid` z importu u osob nech (vazba pro sloučení s MyHeritage). Strom, který si rodina vede sama, má stav `fam`; cizí stromy
   z internetu (MyHeritage, Geni, FamilySearch, Smart Match) jsou **jen vodítko**, stav `mh`, nikdy `doc`.
+  Před importem `tools/graf.py strom strom.ged "Jméno"`: dvojníci, dítě ve dvou rodinách, nemožný věk rodičů, návrh `SAME`.
   Při shodných jménech vyber kořen podle GEDCOM ID (`@I42@`) z výpisu osob, ne jen podle jména. Nedoloženou samostatnou
   rodinu nepřipojuj do `P` ani `LINES`; jako `SIDE` ji veď jen jako výslovně označenou stopu u možného příbuzného.
 - **Export do GEDCOM** (rodokmen do MyHeritage, Gramps a jiných programů; do vlastního stromu na MyHeritage
@@ -140,6 +141,9 @@ Základní smyčka pro každou osobu:
    **Zjevně související výskyt** po cestě (vzácné příjmení rodu, stejný dům, jméno z rodinného vyprávění) zapiš do
    výsledku se snímkem – je to stopa, ne doklad. Když se hledání zasekne, projdi deník právě kvůli takovým stopám.
 7. Spusť `python3 -I tools/kontrola.py` a oprav chyby.
+   Hlásí i časovou návaznost (`chronologie.py`: věk rodičů, dítě po smrti rodiče, sňatek po úmrtí…) a stejnou osobu
+   na dvou číslech bez `SAME` (`graf.py predci`). Všechny kontroly čtou data stejně (`datumy.py`: „asi 1760–64“,
+   „před 1740“, „pokřtěn 4. 12. 1786“). Ověřený neobvyklý údaj odškrtni polem `overeno` (`reference/data.md`).
 
 Pravidla, která chrání kvalitu:
 - **Než něco ohlásíš jako nové, prohledej** `data/osoby.py`, `data/zaznamy.json` a `data/research_log.md`
@@ -160,6 +164,9 @@ Pravidla, která chrání kvalitu:
   (`matriky.md` → Když se zápis nedaří přečíst).
 - **Čti celý zápis včetně okrajů** – pozdější poznámky o úmrtí, sňatku, legitimaci bývají nejcennější.
 - **Rodina přes čísla domů**: stejné číslo popisné a řemeslo přes generace je silná stopa; v knize hledej celé domácnosti.
+- **Celá rodina a víc kandidátů** (`tools/rodiny.py`, postup v `reference/matriky.md`): křty sourozenců doplní, co v zápisu
+  předka chybí. Když na předka sedí víc lidí stejného jména (18. století), zapiš všechny jako kandidáty a čti po vrstvách,
+  dokud se jejich kmotři, svědci nebo dům nepotkají s doloženými údaji. Nevybírej prvního nalezeného.
 - **Ztotožnění míst ověř** podle panství/kraje v zápisu (německé „Langenau“ je v Čechách několikrát – rozhodne
   „bey Hohenelbe“ = u Vrchlabí).
 - **Sčítání lidu 1857–1921** ukáže, kdo spolu v domě bydlel (sourozenci, tchyně, výměnkáři), rodiště přistěhovalých
@@ -339,6 +346,10 @@ místo, jinak archiv zablokuje požadavky.
 | `mista.py` | místa pro mapu (OpenStreetMap) |
 | `brno_encyklopedie.py hledat "text"`, `detail osobnosti:<id>` | Encyklopedie dějin města Brna: osobnosti s adresami, povoláním a hrobem (brněnští předci) |
 | `napady.py` | náměty na zajímavosti z dat |
-| `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu a kdy psát příběh |
+| `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu, časovou návaznost a kdy psát příběh |
+| `chronologie.py` | časová návaznost (věk rodičů, dítě po smrti rodiče, sňatek mladší 15 let / po úmrtí, věk přes 105 let) – volá ji `kontrola.py` |
+| `graf.py strom strom.ged ["Jméno"]`, `graf.py predci` | cizí strom před importem: cykly, dítě ve dvou rodinách, dvojníci, věk rodičů, předek víckrát (návrh `SAME`); `predci` = stejná osoba na dvou číslech bez `SAME` |
+| `rodiny.py novy/kandidat/zapis/ukol/prehled/prunik/rodiny …` | rekonstrukce rodiny ze sourozenců, rozhodování mezi kandidáty stejného jména (`matriky.md`) |
+| `datumy.py "text"` | jak kontroly čtou datum nebo `y` (společné pro všechny kontroly) |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
 | `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |

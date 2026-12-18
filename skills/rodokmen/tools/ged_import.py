@@ -260,7 +260,7 @@ def ged_id(recs, tree, write):
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):   # nápověda místo pádu
+    if __name__ == "__main__" and (len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help")):   # nápověda; import (graf.py) ne
         sys.exit(__doc__.strip())
     for s in (sys.stdout, sys.stderr):   # UTF-8 výstup i na Windows bez -X utf8 (cp1250 neumí třeba „→“)
         if hasattr(s, "reconfigure"):
