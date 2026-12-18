@@ -87,13 +87,23 @@ th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
 /* Předci: všechny tabulky generací mají stejné sloupce, aby byly pod sebou */
 .predci-table { table-layout: fixed; }
 .predci-table td { overflow-wrap: break-word; }
-.predci-table td:nth-child(3) { hyphens: auto; }
+.predci-table td:nth-child(4) { hyphens: auto; }
 .predci-table td:first-child { white-space: nowrap; }
 .predci-table .c-k { width: 4rem; }
-.predci-table .c-name { width: 32%; }
-.predci-table .c-rel { width: 28%; }
-.predci-table .c-line { width: 20%; }
+.predci-table .c-name { width: 26%; }
+.predci-table .c-zivot { width: 8.5rem; }
+.predci-table .c-rel { width: 24%; }
+.predci-table .c-line { width: 18%; }
 .predci-table .c-st { width: 9.5rem; }
+.predci-table td:nth-child(6) { white-space: nowrap; }
+/* Život: jen roky / celá data (src/lib/zivot.ts), narození a úmrtí pod sebou */
+.nowrap { white-space: nowrap; }
+.zivot-tab[data-view='data'] .v-roky, .zivot-tab[data-view='roky'] .v-data { display: none; }
+.zivot-tab .d-cast { display: block; }
+.predci-table .zivot-m { display: none; }   /* na mobilu je Život pod jménem, sloupec se skryje */
+.view-switch { display: flex; align-items: center; gap: 0.4rem; margin: 0.5rem 0 1rem; }
+.view-switch button { font: inherit; font-size: 0.88rem; padding: 0.2rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: inherit; cursor: pointer; }
+.view-switch button[aria-pressed='true'] { background: #3b2e22; color: #fbf3e6; border-color: #3b2e22; }
 .predci-gen { overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .predci-table { font-size: 0.85rem; }
@@ -101,10 +111,12 @@ th { font-weight: 600; color: #5a4632; background: #f6f0e6; }
   .predci-table .c-k { width: 2.5rem; }
   .predci-table td:first-child { font-size: 0.75rem; }
   .predci-table .c-name { width: 34%; }
+  .predci-table .zivot-d { display: none; }
+  .predci-table .zivot-m { display: block; }
   .predci-table .c-rel { width: auto; }
   .predci-table .c-line { width: 1.3rem; }
   .predci-table .c-st { width: 5.8rem; }
-  .predci-table th:nth-child(4) { font-size: 0; }
+  .predci-table th:nth-child(5) { font-size: 0; }
   /* název rodu zůstává pro čtečky obrazovky, jen se nezobrazí; vidět je barevná tečka s popiskem */
   .predci-table .line-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .predci-table .chip { white-space: normal; font-size: 0.64rem; padding-left: 0.3rem; padding-right: 0.3rem; }

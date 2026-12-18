@@ -1,0 +1,6 @@
+---
+// Život osoby: jen roky, nebo celá data narození a úmrtí pod sebou; co je vidět, určuje data-view okolní tabulky
+// (přepínač src/lib/zivot.ts, pravidla v global.css).
+const { p } = Astro.props;
+---
+<span class="v-roky nowrap">{p.years}</span><span class="v-data">{(p.dates || p.years || '').split(' – ').map((d) => <span class="nowrap d-cast">{d}</span>)}</span>

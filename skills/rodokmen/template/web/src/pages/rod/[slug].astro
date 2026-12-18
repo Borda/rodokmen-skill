@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PersonLink from '../../components/PersonLink.astro';
+import Zivot from '../../components/Zivot.astro';
 import Record from '../../components/Record.astro';
 import { lines, people, hypotheses, href, genName, statusClass, lineByK } from '../../lib/data.js';
 
@@ -8,7 +9,8 @@ export function getStaticPaths() {
   return Object.keys(lines).map((slug) => ({ params: { slug } }));
 }
 const l = lines[Astro.params.slug];
-const members = l.people.map((s) => ({ ...people[s], gen: l.gens[s] }));
+// k = číslo výskytu v tomto rodu (předek ve vějíři vícekrát – SAME – má v jiném rodu jiné číslo než hlavní osoba)
+const members = l.people.map((s) => ({ ...people[s], gen: l.gens[s], k: l.ks?.[s] ?? people[s].k }));
 const gens = [...new Set(members.map((p) => p.gen))].sort((a, b) => a - b);
 const partnerLine = lineByK[l.k ^ 1];
 ---
@@ -24,24 +26,33 @@ const partnerLine = lineByK[l.k ^ 1];
   </p>
   <p class="small muted">Rodokmen je rozdělený do osmi rodů podle osmi pradědečků a prababiček – každý manželský pár proto patří do dvou sousedních rodů.</p>
 
+  <div class="view-switch" role="group" aria-label="Zobrazení dat">
+    <span class="small muted">Zobrazit Život:</span>
+    <button type="button" data-view="roky" aria-pressed="true">jen roky</button>
+    <button type="button" data-view="data" aria-pressed="false">celá data</button>
+  </div>
+  <div class="zivot-tab" data-view="roky">
   {gens.map((g) => (
     <>
       <h2>{genName(g)}</h2>
       <div class="table-box"><table>
-        <thead><tr><th>Jméno</th><th>Život</th><th>Údaje</th><th>Stav</th></tr></thead>
+        <colgroup><col class="c-k" /><col class="c-jmeno" /><col class="c-zivot" /><col /><col class="c-stav" /></colgroup>
+        <thead><tr><th>#</th><th>Jméno</th><th>Život</th><th>Údaje</th><th>Stav</th></tr></thead>
         <tbody>
           {members.filter((p) => p.gen === g).map((p) => (
             <tr>
+              <td class="small muted nowrap c-k">{p.k}</td>
               <td><PersonLink slug={p.slug} showYears={false} /></td>
-              <td class="small">{p.years}</td>
+              <td class="small"><Zivot p={p} /></td>
               <td class="small">{p.facts.slice(0, 2).join(' · ')}</td>
-              <td><span class={`chip ${statusClass(p.st)}`}>{p.status}</span></td>
+              <td class="nowrap"><span class={`chip ${statusClass(p.st)}`}>{p.status}</span></td>
             </tr>
           ))}
         </tbody>
       </table></div>
     </>
   ))}
+  </div>
 
   {hypotheses.filter((h) => h.line === l.k).map((h) => (
     <>
@@ -52,3 +63,19 @@ const partnerLine = lineByK[l.k ^ 1];
     </>
   ))}
 </Base>
+
+<script>
+  import { initZivot } from '../../lib/zivot';
+  initZivot(document.querySelector<HTMLElement>('.zivot-tab'));
+</script>
+
+<style>
+  /* sloupce všech generací stejně široké, aby při posouvání zůstaly pod sebou */
+  .zivot-tab table { table-layout: fixed; width: 100%; min-width: 44rem; }   /* na mobilu se tabulka posouvá vodorovně (.table-box) */
+  .zivot-tab col.c-k { width: 4rem; }
+  .zivot-tab col.c-jmeno { width: 22%; }
+  .zivot-tab col.c-zivot { width: 8.5rem; }
+  .zivot-tab col.c-stav { width: 9.5rem; }
+  .zivot-tab td { overflow-wrap: break-word; }
+  .zivot-tab td.c-k { overflow-wrap: normal; }
+</style>
