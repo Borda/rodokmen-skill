@@ -260,7 +260,7 @@ def main():
         sys.exit("Vstup musí být jeden objekt JSON ({…}).")
     if len(obj) == 1 and isinstance(obj.get(klic), dict):   # {"klíč": {…}} – rozbalit jedinou položku
         obj = obj[klic]
-    vnorene = [k for k, x in obj.items() if isinstance(x, dict)]
+    vnorene = [k for k, x in obj.items() if isinstance(x, dict) and not (nazev == "zaznamy" and k == "pricina_umrti")]
     if nazev in ("zaznamy", "prepisy", "zvyrazneni") and vnorene:
         # dřív se vstup {"k1": {…}, "k2": {…}} uložil celý pod klíč z příkazové řádky (vznikl nesmyslný klíč „x“)
         sys.exit(f"Vstup vypadá jako víc položek najednou ({', '.join(vnorene[:4])}). zapis.py zapisuje jednu položku: "
