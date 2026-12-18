@@ -6,6 +6,26 @@ dá v repozitáři **Watch → Custom → Releases**.
 
 Projekt založený starší verzí Claude sám nabídne aktualizovat (pozná to podle souboru `VERZE`).
 
+## 0.14.0 – 18. 12. 2026
+
+Rodinný web: plynulejší vějíř, nová stránka Strom, stránky míst a dobové mapy. Nové soubory šablony se do projektu dostanou při aktualizaci (Claude ji nabídne sám), pak ve složce `web/` `npm install` a `npm run data`. Formát dat v `data/` se nemění, nová pole jsou nepovinná.
+
+**Nové**
+- Vějíř se plynule posouvá a přibližuje (díky altaraneu). Ve vějíři jde otevřít nabídku nad osobou (po chvíli najetí myší) a zobrazit vějíř od libovolné osoby, adresa `?od=` (díky michalschrotter-dev a Brodek).
+- Stránka Strom: interaktivní graf celé rodiny včetně bočních příbuzných se třemi pohledy, filtrem rodů a hledáním (díky OzzyCzech).
+- Stránka místa s časovou osou: ke každé obci na mapě vede odkaz z bubliny na stránku, kdy a kdo tam žil, a z osoby řádek „Místa“ (díky calvera).
+- Dobové mapy: výřez indikační skici se zakroužkovaným domem má na stránce rodu sekci „Dobové mapy“ s obcí, rokem a zdrojem a odkaz z mapy předků (`"druh": "mapa"` v `dokumenty.json`, díky PaznerA).
+- Předci a rod: přepínač „jen roky / celá data“ narození a úmrtí, stejně široké sloupce (díky vaclavpavek).
+- Výzkumný deník: hledání bez ohledu na diakritiku, řazení od nejnovějšího a pamatování volby (díky Brodek, #175).
+- Údaje o osobě se na webu řadí chronologicky, narození první a úmrtí poslední (díky ondrejcitek-star).
+- Telefon v kontaktu (`kontakt.telefon` v `data/web.json`) a kontakt v patičce každé stránky (díky tomaskuthan).
+
+**Opravy**
+- Telefon zapsaný jako číslo v `web.json` shodil sestavení webu, nově nevadí.
+- Chybná adresa `odkaz` u dobové mapy (například `javascript:`) se na web nedostane; místa lišící se jen diakritikou mají každé svou stránku.
+- Hledání a řazení v deníku s oddíly pracuje se všemi tabulkami, ne jen s první; stránka Strom nespadne na chybné adrese s `#%`.
+- Číslo popisné („čp. 1560“) se při řazení údajů nepočítá za rok.
+
 ## 0.13.0 – 18. 12. 2026
 
 Nové nástroje pro archivy a portály. Nové nástroje se do projektu dostanou při aktualizaci (Claude ji nabídne sám), formát dat se nemění.
