@@ -405,6 +405,7 @@ místo, jinak archiv zablokuje požadavky.
 | `brno_encyklopedie.py hledat "text"`, `detail osobnosti:<id>` | Encyklopedie dějin města Brna: osobnosti s adresami, povoláním a hrobem (brněnští předci) |
 | `napady.py` | náměty na zajímavosti z dat |
 | `rejstrik.py` | rejstřík dat v SQLite: `osoba`, `svazek`, `hledej`, `zapis`, `denik`, `podklady`… (Hledání v datech) |
+| `smoke_test.py [nástroj]` | když nástroj selže: jedním dotazem ověří síťové nástroje (OK / CHYBA = portál se změnil / NEDOSTUPNÉ / ZASTAVENO brzdou) |
 | `kontrola.py` | kontrola dat; hlásí i citlivé údaje na webu, časovou návaznost a kdy psát příběh |
 | `chronologie.py` | časová návaznost (věk rodičů, dítě po smrti rodiče, sňatek mladší 15 let / po úmrtí, věk přes 105 let) – volá ji `kontrola.py` |
 | `graf.py strom strom.ged ["Jméno"]`, `graf.py predci` | cizí strom před importem: cykly, dítě ve dvou rodinách, dvojníci, věk rodičů, předek víckrát (návrh `SAME`); `predci` = stejná osoba na dvou číslech bez `SAME` |
