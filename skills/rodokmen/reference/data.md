@@ -214,6 +214,9 @@ Viz `web.md`.
 - `research_log.md` – tabulka `| # | datum | zdroj | rozsah | hledáno | výsledek | citace |`, nové řádky na konec, i negativní.
   Web ji zobrazuje jako „Výzkumný deník“. První sloupec může mít číselné nebo textové ID (např. `BA-1`, `KA-1`,
   `STR-10`); při slučování deníků zachovej původní ID nebo je uprav tak, aby byla v celém výsledném deníku jedinečná.
+  Osoby značit `č. 84`, aby šly v deníku najít. Svislítko v textu buňky posune sloupce: řádky přidávej přes
+  `tools/denik.py pridej`, který ho escapuje, jinak ho piš `\|` a zalomení řádku v přepisu `/`.
+- `historie_kol.md` – starší body z „Rozpracováno“ ve `STAV.md` (nejnovější nahoře); při startu se nečte.
 - `zajimavosti.md` – `## Nadpis` + text, odkazy `[Jméno](/osoba/<slug>/)`.
 - `pribeh.md` – „Příběh <hlavního rodu>“: frontmatter `title`, `lead` + kapitoly `##`; když soubor neexistuje,
   položka menu se skryje. Jak psát: `pribehy.md`.
