@@ -48,6 +48,7 @@ Najdeš v ní `tools/` (nástroje), `template/` (šablona projektu a webu) a `re
      „Hlídač sítě: vypnutý“, zeptej se, jestli ho zapnout (`--hlidac`, vysvětlení v `reference/instalace.md`).
      Po aktualizaci spusť `python3 -I tools/aron_img.py odkazy`: odkazy na ARON z dřívějších verzí otevírají knihu na
      jiném snímku – opraví je `… odkazy --opravit`.
+   **Žádosti:** v `data/zadosti.md` najdi odeslané žádosti bez odpovědi déle než 30 dní a připomeň je.
    - Hlídač sítě kontrolu zamítne (starší projekt) → spusť ji přes brzdu: `python3 -I tools/slusne.py SKILL_DIR/tools/verze.py <složka projektu>`.
 2. Projekt ještě není → **Fáze 0**.
 
@@ -101,7 +102,9 @@ Základní smyčka pro každou osobu:
    sňatek rodičů, rejstříky), a chybějící zápis dej do `archivni_dotazy.md`.
 2. **Ověř přístupnost**: matriky jsou v archivu až po uplynutí lhůty od *posledního* zápisu ve svazku (narození 100 let,
    sňatky i úmrtí 75; `matriky.md` → Lhůty). Mladší údaje jsou na matričním úřadě – zápis starší lhůty tam
-   dostane kdokoli, mladší jen rodina (`matriky.md` → Lhůty); zapiš do `data/archivni_dotazy.md`. Narození
+   dostane kdokoli, mladší jen rodina (`matriky.md` → Lhůty). Přístupný neznamená online. Co jde jen přes úřad,
+   zapiš do `data/archivni_dotazy.md`; chce-li uživatel žádost poslat, viz „Žádosti“ níže
+   (`reference/zadosti.md`). Narození
    po ~1910 a celou domácnost často ukáže sčítání lidu 1921 – znáš-li obec a dům, zkus ho dřív (`reference/scitani.md`).
 3. **Nejdřív rešerše, pak listování: kde se ves tehdy zapisovala.** Než otevřeš první snímek nové vsi nebo nového
    období, ujasni si faru a archiv **pro ten rok** – ves mívá v různých dobách různé fary (mateřská fara do 1784,
@@ -284,6 +287,20 @@ tolik neubývají.
   přečtené kolonky „svobodný/vdovec“, přehozené rodiče a roky z MyHeritage vydávané za doložené. Opravy dělej ty, po ověření
   na výřezu. Zprávy pomocníků ukládej do složky, která je v gitu (např. `pomocne/`), ne do `pracovni/` – jinak je jiný počítač nevidí.
 
+### Žádosti archivům, matričním úřadům a obcím
+Co jde jen přes úřad nebo badatelnu (mladší zápisy, pozemkové knihy, evidence hrobů), vyřeš žádostí. Vzory a kanály
+(i datová schránka): `reference/zadosti.md`.
+1. Nejdřív se podívej do `data/zadosti.md`, jestli už na totéž nečekáte. Na jeden archiv nanejvýš jedna otevřená
+   žádost (odpoví na všechno najednou, druhá žádost zdržuje první); další dotaz připiš k ní, nebo ho odlož.
+2. Adresu instituce ověř na jejím oficiálním webu. Koncept napiš do `pracovni/zadosti/<instituce>_<co>.md`
+   (formát v `reference/zadosti.md`), spusť `python3 -I tools/mailto.py <koncept.md>` a dej uživateli odkaz
+   a text ke kontrole. Adresu a kontakty uživatele piš jen do konceptu, nikdy do `data/`.
+3. **Nic sám neposílej.** Do `data/zadosti.md` přidej řádek se stavem „koncept“. Až uživatel řekne, že poslal,
+   doplň datum a „odesláno“.
+4. Když přijde odpověď, shrň ji. Je-li ještě co udělat (úhrada, doklady, doplnění), žádost zůstává otevřená a do
+   Stavu přijde další krok. Vyřízenou, zamítnutou nebo opuštěnou zapiš do dat a do `research_log.md` a řádek přesuň
+   do Uzavřených.
+
 ### Kdy přestat
 Linie končí, když matriky mlčí (nemanželské dítě bez otce, shořelé knihy, chybějící svazky) nebo když jsi
 v 17. století. Zapiš to do `ISSUES`/`archivni_dotazy.md` (náhradní prameny: `metodika.md` → Mrtvé body) a jdi na jinou
@@ -345,7 +362,7 @@ připomeň uživateli, že je může poslat správci skillu:
 ## Soubory projektu
 `data/`: `STAV.md` (vstupní bod), `osoby.py` (předci, `LINES`, `SIDE`, `ISSUES`, `HYPOTEZY`, `SAME`), `zaznamy.json`,
 `svazky.json`, `prepisy.json`, `zvyrazneni.json`, `research_log.md` (deník), `udaje_od_rodiny.md`, `archivni_dotazy.md`,
-`zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`), `historie_kol.md`
+`zadosti.md` (poslané žádosti a jejich stav, nejde na web), `zajimavosti.md`, `pribeh.md`, `web.json`, `dokumenty.json`, `mista.json` (formát `reference/data.md`), `historie_kol.md`
 (starší body z „Rozpracováno“). Dál `kontext/` (vytěžené souhrny a výstupy pomocníků, v gitu), `vyrezy/`
 a `zdroje/` (výřezy pro web / plné rozlišení), `dokumenty/` (originály od rodiny), `pracovni/` (nejde na web),
 `poznamky_pro_skill.md`, `tools/` (kopie ze skillu – aktualizuje se celý projekt přes `novy_projekt.py`), `web/`.
@@ -396,5 +413,6 @@ místo, jinak archiv zablokuje požadavky.
 | `kontrola_dat.py` | obsahové kontroly (y × fakta, cizí stromy u `doc`, kandidáti v `r`, zastaralé věty, ledig × vdovec) |
 | `denik.py pridej --zdroj … --rozsah … --hledano … --vysledek … / dalsi / kontrola` | řádek deníku bez rozbití tabulky; kontrola sloupců, prázdných řádků a čísel |
 | `nalez.py nahled\|zapis vstup.json` | zápis nálezu jedním příkazem: snímek, výřez, rámeček, zápis, přepis, osoby, deník, rejstřík snímků |
+| `mailto.py <koncept.md> [--gmail] [--outlook] [--seznam]` | koncept žádosti → odkaz, který otevře hotový e-mail (nic neodesílá) |
 | `slusne.py` | brzda proti zablokování archivem (`stav`, `zastav`, `odblokuj`) |
 | `export_web.py`, `fan_chart.py` | data → web (volá ho `npm run data`); vějíř jako plakát k tisku |
